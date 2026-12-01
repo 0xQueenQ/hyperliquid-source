@@ -75,7 +75,8 @@ def decoder_controls():
         try:
             project(payload, 30)
         except ValueError as error:
-            assert label in str(error), error
+            if label is not None:
+                assert label in str(error), error
         else:
             raise AssertionError(f"accepted input requiring rejection: {label}")
 
@@ -84,7 +85,8 @@ def decoder_controls():
         (b'"consensus_round": 50, "consensus_round": 500', "duplicate ctx"),
     ):
         reject(raw.replace(b'"consensus_round": 500', replacement), part)
-    reject(raw.replace(b'2000-02-29', b'1900-02-29'), "day is out of range")
+    # datetime error text varies across Python releases; rejection is the contract.
+    reject(raw.replace(b'2000-02-29', b'1900-02-29'), None)
     reject(raw.replace(b'.000123456', b'.120000'), "noncanonical")
     reject(raw.replace(b'"use_system_nonce": false', b'"use_system_nonce": 0'), "JSON boolean")
     reject(raw.replace(b'"next_oid": 26', b'"next_oid": 18446744073709551616'), "u64")
